@@ -179,6 +179,23 @@ class OrderData(object):
             opened=0, openedvalue=0.0, openedcomm=0.0,
             pnl=0.0,
             psize=0, pprice=0.0):
+        '''
+        Add a new execution bit.
+
+        Args:
+            dt: Date/Time of execution.
+            size: Size executed.
+            price: Price of execution.
+            closed: Amount closed.
+            closedvalue: Value of closed amount.
+            closedcomm: Commission for closed amount.
+            opened: Amount opened.
+            openedvalue: Value of opened amount.
+            openedcomm: Commission for opened amount.
+            pnl: PnL generated.
+            psize: New position size.
+            pprice: New position price.
+        '''
 
         self.addbit(
             OrderExecutionBit(dt, size, price,
@@ -187,6 +204,12 @@ class OrderData(object):
                               psize, pprice))
 
     def addbit(self, exbit):
+        '''
+        Add a new execution bit.
+
+        Args:
+            exbit: The execution bit to add.
+        '''
         # Stores an ExecutionBit and recalculates own values from ExBit
         self.exbits.append(exbit)
 
@@ -204,16 +227,28 @@ class OrderData(object):
         self.pprice = exbit.pprice
 
     def getpending(self):
+        '''
+        Returns pending execution bits.
+        '''
         return list(self.iterpending())
 
     def iterpending(self):
+        '''
+        Iterates over pending execution bits.
+        '''
         return itertools.islice(self.exbits, self.p1, self.p2)
 
     def markpending(self):
+        '''
+        Marks current execution bits as processed (not pending).
+        '''
         # rebuild the indices to mark which exbits are pending in clone
         self.p1, self.p2 = self.p2, len(self.exbits)
 
     def clone(self):
+        '''
+        Clones the object.
+        '''
         self.markpending()
         obj = copy(self)
         return obj
@@ -390,11 +425,21 @@ class OrderBase(with_metaclass(MetaParams, object)):
         return obj  # status could change in next to completed
 
     def getstatusname(self, status=None):
-        '''Returns the name for a given status or the one of the order'''
+        '''
+        Returns the name for a given status or the one of the order.
+
+        Args:
+            status (int, optional): Status code.
+        '''
         return self.Status[self.status if status is None else status]
 
     def getordername(self, exectype=None):
-        '''Returns the name for a given exectype or the one of the order'''
+        '''
+        Returns the name for a given exectype or the one of the order.
+
+        Args:
+            exectype (int, optional): Execution type code.
+        '''
         return self.ExecTypes[self.exectype if exectype is None else exectype]
 
     @classmethod
@@ -402,7 +447,12 @@ class OrderBase(with_metaclass(MetaParams, object)):
         return getattr(cls, exectype)
 
     def ordtypename(self, ordtype=None):
-        '''Returns the name for a given ordtype or the one of the order'''
+        '''
+        Returns the name for a given ordtype or the one of the order.
+
+        Args:
+            ordtype (int, optional): Order type code.
+        '''
         return self.OrdTypes[self.ordtype if ordtype is None else ordtype]
 
     def active(self):
@@ -412,19 +462,26 @@ class OrderBase(with_metaclass(MetaParams, object)):
         self._active = True
 
     def alive(self):
-        '''Returns True if the order is in a status in which it can still be
-        executed
+        '''
+        Returns True if the order is in a status in which it can still be
+        executed.
         '''
         return self.status in [Order.Created, Order.Submitted,
                                Order.Partial, Order.Accepted]
 
     def addcomminfo(self, comminfo):
-        '''Stores a CommInfo scheme associated with the asset'''
+        '''
+        Stores a CommInfo scheme associated with the asset.
+
+        Args:
+            comminfo: The CommInfo object.
+        '''
         self.comminfo = comminfo
 
     def addinfo(self, **kwargs):
-        '''Add the keys, values of kwargs to the internal info dictionary to
-        hold custom information in the order
+        '''
+        Add the keys, values of kwargs to the internal info dictionary to
+        hold custom information in the order.
         '''
         for key, val in iteritems(kwargs):
             self.info[key] = val
@@ -436,40 +493,63 @@ class OrderBase(with_metaclass(MetaParams, object)):
         return self.ref != other.ref
 
     def isbuy(self):
-        '''Returns True if the order is a Buy order'''
+        '''
+        Returns True if the order is a Buy order.
+        '''
         return self.ordtype == self.Buy
 
     def issell(self):
-        '''Returns True if the order is a Sell order'''
+        '''
+        Returns True if the order is a Sell order.
+        '''
         return self.ordtype == self.Sell
 
     def setposition(self, position):
-        '''Receives the current position for the asset and stotres it'''
+        '''
+        Receives the current position for the asset and stotres it.
+        '''
         self.position = position
 
     def submit(self, broker=None):
-        '''Marks an order as submitted and stores the broker to which it was
-        submitted'''
+        '''
+        Marks an order as submitted and stores the broker to which it was
+        submitted.
+
+        Args:
+            broker: The broker instance.
+        '''
         self.status = Order.Submitted
         self.broker = broker
         self.plen = len(self.data)
 
     def accept(self, broker=None):
-        '''Marks an order as accepted'''
+        '''
+        Marks an order as accepted.
+
+        Args:
+            broker: The broker instance.
+        '''
         self.status = Order.Accepted
         self.broker = broker
 
     def brokerstatus(self):
-        '''Tries to retrieve the status from the broker in which the order is.
+        '''
+        Tries to retrieve the status from the broker in which the order is.
 
-        Defaults to last known status if no broker is associated'''
+        Defaults to last known status if no broker is associated.
+        '''
         if self.broker:
             return self.broker.orderstatus(self)
 
         return self.status
 
     def reject(self, broker=None):
-        '''Marks an order as rejected'''
+        '''
+        Marks an order as rejected.
+
+        Args:
+            broker: The broker instance.
+        '''
         if self.status == Order.Rejected:
             return False
 
@@ -480,23 +560,31 @@ class OrderBase(with_metaclass(MetaParams, object)):
         return True
 
     def cancel(self):
-        '''Marks an order as cancelled'''
+        '''
+        Marks an order as cancelled.
+        '''
         self.status = Order.Canceled
         if not self.p.simulated:
             self.executed.dt = self.data.datetime[0]
 
     def margin(self):
-        '''Marks an order as having met a margin call'''
+        '''
+        Marks an order as having met a margin call.
+        '''
         self.status = Order.Margin
         if not self.p.simulated:
             self.executed.dt = self.data.datetime[0]
 
     def completed(self):
-        '''Marks an order as completely filled'''
+        '''
+        Marks an order as completely filled.
+        '''
         self.status = self.Completed
 
     def partial(self):
-        '''Marks an order as partially filled'''
+        '''
+        Marks an order as partially filled.
+        '''
         self.status = self.Partial
 
     def execute(self, dt, size, price,
@@ -505,7 +593,24 @@ class OrderBase(with_metaclass(MetaParams, object)):
                 margin, pnl,
                 psize, pprice):
 
-        '''Receives data execution input and stores it'''
+        '''
+        Receives data execution input and stores it.
+
+        Args:
+            dt: Execution datetime.
+            size: Execution size.
+            price: Execution price.
+            closed: Closed quantity.
+            closedvalue: Closed value.
+            closedcomm: Closed commission.
+            opened: Opened quantity.
+            openedvalue: Opened value.
+            openedcomm: Opened commission.
+            margin: Margin used.
+            pnl: Profit and Loss.
+            psize: New position size.
+            pprice: New position price.
+        '''
         if not size:
             return
 
@@ -517,7 +622,9 @@ class OrderBase(with_metaclass(MetaParams, object)):
         self.executed.margin = margin
 
     def expire(self):
-        '''Marks an order as expired. Returns True if it worked'''
+        '''
+        Marks an order as expired. Returns True if it worked.
+        '''
         self.status = self.Expired
         return True
 

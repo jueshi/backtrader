@@ -50,6 +50,12 @@ class MovingAverage(object):
 
     @classmethod
     def register(cls, regcls):
+        '''
+        Registers a new moving average class.
+
+        Args:
+            regcls: The class to register.
+        '''
         if getattr(regcls, '_notregister', False):
             return
 

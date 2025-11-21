@@ -77,7 +77,15 @@ class TradeHistory(AutoOrderedDict):
                                  self.status.tz, self.event, ))
 
     def doupdate(self, order, size, price, commission):
-        '''Used to fill the ``update`` part of the history entry'''
+        '''
+        Used to fill the ``update`` part of the history entry.
+
+        Args:
+            order: The order object.
+            size: The execution size.
+            price: The execution price.
+            commission: The execution commission.
+        '''
         self.event.order = order
         self.event.size = size
         self.event.price = price
@@ -87,7 +95,13 @@ class TradeHistory(AutoOrderedDict):
         self._close()
 
     def datetime(self, tz=None, naive=True):
-        '''Returns a datetime for the time the update event happened'''
+        '''
+        Returns a datetime for the time the update event happened.
+
+        Args:
+            tz: The timezone.
+            naive: Whether to return a naive datetime.
+        '''
         return num2date(self.status.dt, tz or self.status.tz, naive)
 
 
@@ -202,18 +216,28 @@ class Trade(object):
     __nonzero__ = __bool__
 
     def getdataname(self):
-        '''Shortcut to retrieve the name of the data this trade references'''
+        '''
+        Shortcut to retrieve the name of the data this trade references.
+        '''
         return self.data._name
 
     def open_datetime(self, tz=None, naive=True):
-        '''Returns a datetime.datetime object with the datetime in which
-        the trade was opened
+        '''
+        Returns a datetime.datetime object with the datetime in which the trade was opened.
+
+        Args:
+            tz: The timezone.
+            naive: Whether to return a naive datetime.
         '''
         return self.data.num2date(self.dtopen, tz=tz, naive=naive)
 
     def close_datetime(self, tz=None, naive=True):
-        '''Returns a datetime.datetime object with the datetime in which
-        the trade was closed
+        '''
+        Returns a datetime.datetime object with the datetime in which the trade was closed.
+
+        Args:
+            tz: The timezone.
+            naive: Whether to return a naive datetime.
         '''
         return self.data.num2date(self.dtclose, tz=tz, naive=naive)
 

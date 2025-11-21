@@ -132,6 +132,9 @@ class SharpeRatio(Analyzer):
     }
 
     def __init__(self):
+        '''
+        Initializes the SharpeRatio analyzer.
+        '''
         if self.p.legacyannual:
             self.anret = AnnualReturn()
         else:
@@ -141,6 +144,9 @@ class SharpeRatio(Analyzer):
                 fund=self.p.fund)
 
     def stop(self):
+        '''
+        Calculates the Sharpe Ratio when the strategy stops.
+        '''
         super(SharpeRatio, self).stop()
         if self.p.legacyannual:
             rate = self.p.riskfreerate

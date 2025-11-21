@@ -37,6 +37,15 @@ class BacktraderCSVData(feed.CSVDataBase):
     '''
 
     def _loadline(self, linetokens):
+        '''
+        Parses a line of data from the CSV file.
+
+        Args:
+            linetokens: A list of tokens (strings) from the CSV line.
+
+        Returns:
+            bool: True if the line was successfully parsed, False otherwise.
+        '''
         itoken = iter(linetokens)
 
         dttxt = next(itoken)  # Format is YYYY-MM-DD - skip char 4 and 7

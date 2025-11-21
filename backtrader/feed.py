@@ -259,6 +259,9 @@ class AbstractDataBase(with_metaclass(MetaAbstractDataBase,
         return False  # must be overriden for those that can
 
     def do_qcheck(self, onoff, qlapse):
+        '''
+        Updates the queue check timeout.
+        '''
         # if onoff is True the data will wait p.qcheck for incoming live data
         # on its queue.
         qwait = self.p.qcheck if onoff else 0.0
@@ -266,19 +269,36 @@ class AbstractDataBase(with_metaclass(MetaAbstractDataBase,
         self._qcheck = qwait
 
     def islive(self):
-        '''If this returns True, ``Cerebro`` will deactivate ``preload`` and
+        '''
+        If this returns True, ``Cerebro`` will deactivate ``preload`` and
         ``runonce`` because a live data source must be fetched tick by tick (or
-        bar by bar)'''
+        bar by bar).
+
+        Returns:
+            bool: True if data is live.
+        '''
         return False
 
     def put_notification(self, status, *args, **kwargs):
-        '''Add arguments to notification queue'''
+        '''
+        Add arguments to notification queue.
+
+        Args:
+            status: The status code.
+            *args: Additional arguments.
+            **kwargs: Additional keyword arguments.
+        '''
         if self._laststatus != status:
             self.notifs.append((status, args, kwargs))
             self._laststatus = status
 
     def get_notifications(self):
-        '''Return the pending "store" notifications'''
+        '''
+        Return the pending "store" notifications.
+
+        Returns:
+            list: A list of notifications.
+        '''
         # The background thread could keep on adding notifications. The None
         # mark allows to identify which is the last notification to deliver
         self.notifs.append(None)  # put a mark
@@ -292,6 +312,9 @@ class AbstractDataBase(with_metaclass(MetaAbstractDataBase,
         return notifs
 
     def getfeed(self):
+        '''
+        Returns the feed associated with this data.
+        '''
         return self._feed
 
     def qbuffer(self, savemem=0, replaying=False):
@@ -324,10 +347,26 @@ class AbstractDataBase(with_metaclass(MetaAbstractDataBase,
         return self._env
 
     def addfilter_simple(self, f, *args, **kwargs):
+        '''
+        Add a simple filter to the data.
+
+        Args:
+            f: The filter function.
+            *args: Arguments for the filter.
+            **kwargs: Keyword arguments for the filter.
+        '''
         fp = SimpleFilterWrapper(self, f, *args, **kwargs)
         self._filters.append((fp, fp.args, fp.kwargs))
 
     def addfilter(self, p, *args, **kwargs):
+        '''
+        Add a filter to the data.
+
+        Args:
+            p: The filter class or callable.
+            *args: Arguments for the filter.
+            **kwargs: Keyword arguments for the filter.
+        '''
         if inspect.isclass(p):
             pobj = p(self, *args, **kwargs)
             self._filters.append((pobj, [], {}))
@@ -339,8 +378,12 @@ class AbstractDataBase(with_metaclass(MetaAbstractDataBase,
             self._filters.append((p, args, kwargs))
 
     def compensate(self, other):
-        '''Call it to let the broker know that actions on this asset will
-        compensate open positions in another'''
+        '''
+        Call it to let the broker know that actions on this asset will compensate open positions in another.
+
+        Args:
+            other: The other asset to compensate with.
+        '''
 
         self._compensate = other
 
