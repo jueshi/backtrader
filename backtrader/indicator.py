@@ -88,17 +88,33 @@ class MetaIndicator(IndicatorBase.__class__):
 
 
 class Indicator(with_metaclass(MetaIndicator, IndicatorBase)):
+    '''
+    Base class for all indicators.
+    '''
     _ltype = LineIterator.IndType
 
     csv = False
 
     def advance(self, size=1):
+        '''
+        Advances the indicator's lines.
+
+        Args:
+            size (int): The number of periods to advance.
+        '''
         # Need intercepting this call to support datas with
         # different lengths (timeframes)
         if len(self) < len(self._clock):
             self.lines.advance(size=size)
 
     def preonce_via_prenext(self, start, end):
+        '''
+        Simulation of ``preonce`` via ``prenext``.
+
+        Args:
+            start (int): Start index.
+            end (int): End index.
+        '''
         # generic implementation if prenext is overridden but preonce is not
         for i in range(start, end):
             for data in self.datas:
@@ -111,6 +127,13 @@ class Indicator(with_metaclass(MetaIndicator, IndicatorBase)):
             self.prenext()
 
     def oncestart_via_nextstart(self, start, end):
+        '''
+        Simulation of ``oncestart`` via ``nextstart``.
+
+        Args:
+            start (int): Start index.
+            end (int): End index.
+        '''
         # nextstart has been overriden, but oncestart has not and the code is
         # here. call the overriden nextstart
         for i in range(start, end):
@@ -124,6 +147,13 @@ class Indicator(with_metaclass(MetaIndicator, IndicatorBase)):
             self.nextstart()
 
     def once_via_next(self, start, end):
+        '''
+        Simulation of ``once`` via ``next``.
+
+        Args:
+            start (int): Start index.
+            end (int): End index.
+        '''
         # Not overridden, next must be there ...
         for i in range(start, end):
             for data in self.datas:

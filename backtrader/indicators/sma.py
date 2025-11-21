@@ -26,18 +26,24 @@ from . import MovingAverageBase, Average
 
 class MovingAverageSimple(MovingAverageBase):
     '''
-    Non-weighted average of the last n periods
+    Non-weighted average of the last n periods.
 
     Formula:
       - movav = Sum(data, period) / period
 
     See also:
       - http://en.wikipedia.org/wiki/Moving_average#Simple_moving_average
+
+    Params:
+      - ``period`` (default: ``30``): The period for the moving average.
     '''
     alias = ('SMA', 'SimpleMovingAverage',)
     lines = ('sma',)
 
     def __init__(self):
+        '''
+        Initializes the Simple Moving Average indicator.
+        '''
         # Before super to ensure mixins (right-hand side in subclassing)
         # can see the assignment operation and operate on the line
         self.lines[0] = Average(self.data, period=self.p.period)

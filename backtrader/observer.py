@@ -56,6 +56,10 @@ class Observer(with_metaclass(MetaObserver, ObserverBase)):
     # An Observer is ideally always observing and that' why prenext calls
     # next. The behaviour can be overriden by subclasses
     def prenext(self):
+        '''
+        Called before the minimum period of the observer has been reached.
+        Defaults to calling ``next``.
+        '''
         self.next()
 
     def _register_analyzer(self, analyzer):
@@ -65,4 +69,7 @@ class Observer(with_metaclass(MetaObserver, ObserverBase)):
         self.start()
 
     def start(self):
+        '''
+        Called when the observer starts.
+        '''
         pass

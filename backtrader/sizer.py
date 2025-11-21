@@ -48,35 +48,42 @@ class Sizer(with_metaclass(MetaParams, object)):
     broker = None
 
     def getsizing(self, data, isbuy):
+        '''
+        Calculates the size for an order.
+
+        Args:
+            data: The data feed to size the order for.
+            isbuy (bool): True for buy, False for sell.
+
+        Returns:
+            int: The size of the order.
+        '''
         comminfo = self.broker.getcommissioninfo(data)
         return self._getsizing(comminfo, self.broker.getcash(), data, isbuy)
 
     def _getsizing(self, comminfo, cash, data, isbuy):
-        '''This method has to be overriden by subclasses of Sizer to provide
-        the sizing functionality
+        '''
+        This method has to be overriden by subclasses of Sizer to provide the sizing functionality.
 
-        Params:
-          - ``comminfo``: The CommissionInfo instance that contains
-            information about the commission for the data and allows
-            calculation of position value, operation cost, commision for the
-            operation
+        Args:
+            comminfo: The CommissionInfo instance that contains information about the commission for the data and allows calculation of position value, operation cost, commision for the operation.
+            cash (float): Current available cash in the *broker*.
+            data: Target of the operation.
+            isbuy (bool): Will be ``True`` for *buy* operations and ``False`` for *sell* operations.
 
-          - ``cash``: current available cash in the *broker*
-
-          - ``data``: target of the operation
-
-          - ``isbuy``: will be ``True`` for *buy* operations and ``False``
-            for *sell* operations
-
-        The method has to return the actual size (an int) to be executed. If
-        ``0`` is returned nothing will be executed.
-
-        The absolute value of the returned value will be used
-
+        Returns:
+            int: The actual size to be executed. If ``0`` is returned nothing will be executed. The absolute value of the returned value will be used.
         '''
         raise NotImplementedError
 
     def set(self, strategy, broker):
+        '''
+        Sets the strategy and broker for the sizer.
+
+        Args:
+            strategy: The strategy instance.
+            broker: The broker instance.
+        '''
         self.strategy = strategy
         self.broker = broker
 

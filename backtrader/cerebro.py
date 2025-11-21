@@ -294,6 +294,9 @@ class Cerebro(with_metaclass(MetaParams, object)):
     )
 
     def __init__(self):
+        '''
+        Initializes the Cerebro engine.
+        '''
         self._dolive = False
         self._doreplay = False
         self._dooptimize = False
@@ -590,94 +593,153 @@ class Cerebro(with_metaclass(MetaParams, object)):
         self._tradingcal = cal
 
     def add_signal(self, sigtype, sigcls, *sigargs, **sigkwargs):
-        '''Adds a signal to the system which will be later added to a
-        ``SignalStrategy``'''
+        '''
+        Adds a signal to the system which will be later added to a ``SignalStrategy``.
+
+        Args:
+            sigtype: The type of the signal (e.g., `bt.SIGNAL_LONG`, `bt.SIGNAL_SHORT`).
+            sigcls: The class of the signal to be instantiated.
+            *sigargs: Positional arguments to be passed to the signal class constructor.
+            **sigkwargs: Keyword arguments to be passed to the signal class constructor.
+        '''
         self.signals.append((sigtype, sigcls, sigargs, sigkwargs))
 
     def signal_strategy(self, stratcls, *args, **kwargs):
-        '''Adds a SignalStrategy subclass which can accept signals'''
+        '''
+        Adds a SignalStrategy subclass which can accept signals.
+
+        Args:
+            stratcls: The strategy class to use for signals.
+            *args: Positional arguments for the strategy class.
+            **kwargs: Keyword arguments for the strategy class.
+        '''
         self._signal_strat = (stratcls, args, kwargs)
 
     def signal_concurrent(self, onoff):
-        '''If signals are added to the system and the ``concurrent`` value is
-        set to True, concurrent orders will be allowed'''
+        '''
+        Controls whether concurrent orders are allowed when using signals.
+
+        Args:
+            onoff (bool): If True, concurrent orders are allowed.
+        '''
         self._signal_concurrent = onoff
 
     def signal_accumulate(self, onoff):
-        '''If signals are added to the system and the ``accumulate`` value is
-        set to True, entering the market when already in the market, will be
-        allowed to increase a position'''
+        '''
+        Controls whether position accumulation is allowed when using signals.
+
+        Args:
+            onoff (bool): If True, entering the market when already in the market will be allowed to increase a position.
+        '''
         self._signal_accumulate = onoff
 
     def addstore(self, store):
-        '''Adds an ``Store`` instance to the if not already present'''
+        '''
+        Adds a ``Store`` instance to the system if not already present.
+
+        Args:
+            store: The store instance to add.
+        '''
         if store not in self.stores:
             self.stores.append(store)
 
     def addwriter(self, wrtcls, *args, **kwargs):
-        '''Adds an ``Writer`` class to the mix. Instantiation will be done at
-        ``run`` time in cerebro
+        '''
+        Adds a ``Writer`` class to the mix. Instantiation will be done at ``run`` time in cerebro.
+
+        Args:
+            wrtcls: The writer class to add.
+            *args: Positional arguments for the writer class.
+            **kwargs: Keyword arguments for the writer class.
         '''
         self.writers.append((wrtcls, args, kwargs))
 
     def addsizer(self, sizercls, *args, **kwargs):
-        '''Adds a ``Sizer`` class (and args) which is the default sizer for any
-        strategy added to cerebro
+        '''
+        Adds a ``Sizer`` class (and args) which is the default sizer for any strategy added to cerebro.
+
+        Args:
+            sizercls: The sizer class to add.
+            *args: Positional arguments for the sizer class.
+            **kwargs: Keyword arguments for the sizer class.
         '''
         self.sizers[None] = (sizercls, args, kwargs)
 
     def addsizer_byidx(self, idx, sizercls, *args, **kwargs):
-        '''Adds a ``Sizer`` class by idx. This idx is a reference compatible to
-        the one returned by ``addstrategy``. Only the strategy referenced by
-        ``idx`` will receive this size
+        '''
+        Adds a ``Sizer`` class by index.
+
+        This index is a reference compatible with the one returned by ``addstrategy``.
+        Only the strategy referenced by ``idx`` will receive this sizer.
+
+        Args:
+            idx (int): The index of the strategy to apply the sizer to.
+            sizercls: The sizer class to add.
+            *args: Positional arguments for the sizer class.
+            **kwargs: Keyword arguments for the sizer class.
         '''
         self.sizers[idx] = (sizercls, args, kwargs)
 
     def addindicator(self, indcls, *args, **kwargs):
         '''
-        Adds an ``Indicator`` class to the mix. Instantiation will be done at
-        ``run`` time in the passed strategies
+        Adds an ``Indicator`` class to the mix. Instantiation will be done at ``run`` time in the passed strategies.
+
+        Args:
+            indcls: The indicator class to add.
+            *args: Positional arguments for the indicator class.
+            **kwargs: Keyword arguments for the indicator class.
         '''
         self.indicators.append((indcls, args, kwargs))
 
     def addanalyzer(self, ancls, *args, **kwargs):
         '''
-        Adds an ``Analyzer`` class to the mix. Instantiation will be done at
-        ``run`` time
+        Adds an ``Analyzer`` class to the mix. Instantiation will be done at ``run`` time.
+
+        Args:
+            ancls: The analyzer class to add.
+            *args: Positional arguments for the analyzer class.
+            **kwargs: Keyword arguments for the analyzer class.
         '''
         self.analyzers.append((ancls, args, kwargs))
 
     def addobserver(self, obscls, *args, **kwargs):
         '''
-        Adds an ``Observer`` class to the mix. Instantiation will be done at
-        ``run`` time
+        Adds an ``Observer`` class to the mix. Instantiation will be done at ``run`` time.
+
+        Args:
+            obscls: The observer class to add.
+            *args: Positional arguments for the observer class.
+            **kwargs: Keyword arguments for the observer class.
         '''
         self.observers.append((False, obscls, args, kwargs))
 
     def addobservermulti(self, obscls, *args, **kwargs):
         '''
-        Adds an ``Observer`` class to the mix. Instantiation will be done at
-        ``run`` time
+        Adds an ``Observer`` class to the mix. Instantiation will be done at ``run`` time.
 
-        It will be added once per "data" in the system. A use case is a
-        buy/sell observer which observes individual datas.
+        It will be added once per "data" in the system. A use case is a buy/sell observer which observes individual datas.
+        A counter-example is the CashValue, which observes system-wide values.
 
-        A counter-example is the CashValue, which observes system-wide values
+        Args:
+            obscls: The observer class to add.
+            *args: Positional arguments for the observer class.
+            **kwargs: Keyword arguments for the observer class.
         '''
         self.observers.append((True, obscls, args, kwargs))
 
     def addstorecb(self, callback):
-        '''Adds a callback to get messages which would be handled by the
-        notify_store method
+        '''
+        Adds a callback to get messages which would be handled by the ``notify_store`` method.
 
-        The signature of the callback must support the following:
+        The signature of the callback must support the following::
 
-          - callback(msg, \*args, \*\*kwargs)
+          callback(msg, *args, **kwargs)
 
-        The actual ``msg``, ``*args`` and ``**kwargs`` received are
-        implementation defined (depend entirely on the *data/broker/store*) but
-        in general one should expect them to be *printable* to allow for
-        reception and experimentation.
+        The actual ``msg``, ``*args`` and ``**kwargs`` received are implementation defined (depend entirely on the *data/broker/store*) but
+        in general one should expect them to be *printable* to allow for reception and experimentation.
+
+        Args:
+            callback: The callback function to add.
         '''
         self.storecbs.append(callback)
 
@@ -709,17 +771,18 @@ class Cerebro(with_metaclass(MetaParams, object)):
                     strat.notify_store(msg, *args, **kwargs)
 
     def adddatacb(self, callback):
-        '''Adds a callback to get messages which would be handled by the
-        notify_data method
+        '''
+        Adds a callback to get messages which would be handled by the ``notify_data`` method.
 
-        The signature of the callback must support the following:
+        The signature of the callback must support the following::
 
-          - callback(data, status, \*args, \*\*kwargs)
+          callback(data, status, *args, **kwargs)
 
-        The actual ``*args`` and ``**kwargs`` received are implementation
-        defined (depend entirely on the *data/broker/store*) but in general one
-        should expect them to be *printable* to allow for reception and
-        experimentation.
+        The actual ``*args`` and ``**kwargs`` received are implementation defined (depend entirely on the *data/broker/store*) but in general one
+        should expect them to be *printable* to allow for reception and experimentation.
+
+        Args:
+            callback: The callback function to add.
         '''
         self.datacbs.append(callback)
 
@@ -753,8 +816,14 @@ class Cerebro(with_metaclass(MetaParams, object)):
         '''
         Adds a ``Data Feed`` instance to the mix.
 
-        If ``name`` is not None it will be put into ``data._name`` which is
-        meant for decoration/plotting purposes.
+        If ``name`` is not None it will be put into ``data._name`` which is meant for decoration/plotting purposes.
+
+        Args:
+            data: The data feed instance to add.
+            name (str, optional): A name for the data feed.
+
+        Returns:
+            The added data feed instance.
         '''
         if name is not None:
             data._name = name
@@ -775,12 +844,17 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def chaindata(self, *args, **kwargs):
         '''
-        Chains several data feeds into one
+        Chains several data feeds into one.
 
-        If ``name`` is passed as named argument and is not None it will be put
-        into ``data._name`` which is meant for decoration/plotting purposes.
+        If ``name`` is passed as named argument and is not None it will be put into ``data._name`` which is meant for decoration/plotting purposes.
+        If ``None``, then the name of the 1st data will be used.
 
-        If ``None``, then the name of the 1st data will be used
+        Args:
+            *args: The data feeds to chain.
+            **kwargs: Keyword arguments, including `name`.
+
+        Returns:
+            The chained data feed.
         '''
         dname = kwargs.pop('name', None)
         if dname is None:
@@ -791,15 +865,20 @@ class Cerebro(with_metaclass(MetaParams, object)):
         return d
 
     def rolloverdata(self, *args, **kwargs):
-        '''Chains several data feeds into one
+        '''
+        Chains several data feeds into one using rollover logic.
 
-        If ``name`` is passed as named argument and is not None it will be put
-        into ``data._name`` which is meant for decoration/plotting purposes.
+        If ``name`` is passed as named argument and is not None it will be put into ``data._name`` which is meant for decoration/plotting purposes.
+        If ``None``, then the name of the 1st data will be used.
 
-        If ``None``, then the name of the 1st data will be used
+        Any other kwargs will be passed to the RollOver class.
 
-        Any other kwargs will be passed to the RollOver class
+        Args:
+            *args: The data feeds to rollover.
+            **kwargs: Keyword arguments, including `name` and RollOver class arguments.
 
+        Returns:
+            The rollover data feed.
         '''
         dname = kwargs.pop('name', None)
         if dname is None:
@@ -811,13 +890,18 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def replaydata(self, dataname, name=None, **kwargs):
         '''
-        Adds a ``Data Feed`` to be replayed by the system
+        Adds a ``Data Feed`` to be replayed by the system.
 
-        If ``name`` is not None it will be put into ``data._name`` which is
-        meant for decoration/plotting purposes.
+        If ``name`` is not None it will be put into ``data._name`` which is meant for decoration/plotting purposes.
+        Any other kwargs like ``timeframe``, ``compression``, ``todate`` which are supported by the replay filter will be passed transparently.
 
-        Any other kwargs like ``timeframe``, ``compression``, ``todate`` which
-        are supported by the replay filter will be passed transparently
+        Args:
+            dataname: The data feed to replay.
+            name (str, optional): A name for the data feed.
+            **kwargs: Arguments supported by the replay filter (timeframe, compression, etc.).
+
+        Returns:
+            The replayed data feed.
         '''
         if any(dataname is x for x in self.datas):
             dataname = dataname.clone()
@@ -830,13 +914,18 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def resampledata(self, dataname, name=None, **kwargs):
         '''
-        Adds a ``Data Feed`` to be resample by the system
+        Adds a ``Data Feed`` to be resampled by the system.
 
-        If ``name`` is not None it will be put into ``data._name`` which is
-        meant for decoration/plotting purposes.
+        If ``name`` is not None it will be put into ``data._name`` which is meant for decoration/plotting purposes.
+        Any other kwargs like ``timeframe``, ``compression``, ``todate`` which are supported by the resample filter will be passed transparently.
 
-        Any other kwargs like ``timeframe``, ``compression``, ``todate`` which
-        are supported by the resample filter will be passed transparently
+        Args:
+            dataname: The data feed to resample.
+            name (str, optional): A name for the data feed.
+            **kwargs: Arguments supported by the resample filter (timeframe, compression, etc.).
+
+        Returns:
+            The resampled data feed.
         '''
         if any(dataname is x for x in self.datas):
             dataname = dataname.clone()
@@ -849,45 +938,47 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def optcallback(self, cb):
         '''
-        Adds a *callback* to the list of callbacks that will be called with the
-        optimizations when each of the strategies has been run
+        Adds a *callback* to the list of callbacks that will be called with the optimizations when each of the strategies has been run.
 
-        The signature: cb(strategy)
+        The signature: ``cb(strategy)``
+
+        Args:
+            cb: The callback function.
         '''
         self.optcbs.append(cb)
 
     def optstrategy(self, strategy, *args, **kwargs):
         '''
-        Adds a ``Strategy`` class to the mix for optimization. Instantiation
-        will happen during ``run`` time.
+        Adds a ``Strategy`` class to the mix for optimization. Instantiation will happen during ``run`` time.
 
-        args and kwargs MUST BE iterables which hold the values to check.
+        ``args`` and ``kwargs`` MUST BE iterables which hold the values to check.
 
-        Example: if a Strategy accepts a parameter ``period``, for optimization
-        purposes the call to ``optstrategy`` looks like:
+        Example: if a Strategy accepts a parameter ``period``, for optimization purposes the call to ``optstrategy`` looks like::
 
-          - cerebro.optstrategy(MyStrategy, period=(15, 25))
+            cerebro.optstrategy(MyStrategy, period=(15, 25))
 
-        This will execute an optimization for values 15 and 25. Whereas
+        This will execute an optimization for values 15 and 25. Whereas::
 
-          - cerebro.optstrategy(MyStrategy, period=range(15, 25))
+            cerebro.optstrategy(MyStrategy, period=range(15, 25))
 
-        will execute MyStrategy with ``period`` values 15 -> 25 (25 not
-        included, because ranges are semi-open in Python)
+        will execute MyStrategy with ``period`` values 15 -> 25 (25 not included, because ranges are semi-open in Python).
 
-        If a parameter is passed but shall not be optimized the call looks
-        like:
+        If a parameter is passed but shall not be optimized the call looks like::
 
-          - cerebro.optstrategy(MyStrategy, period=(15,))
+            cerebro.optstrategy(MyStrategy, period=(15,))
 
-        Notice that ``period`` is still passed as an iterable ... of just 1
-        element
+        Notice that ``period`` is still passed as an iterable ... of just 1 element.
 
-        ``backtrader`` will anyhow try to identify situations like:
+        ``backtrader`` will anyhow try to identify situations like::
 
-          - cerebro.optstrategy(MyStrategy, period=15)
+            cerebro.optstrategy(MyStrategy, period=15)
 
-        and will create an internal pseudo-iterable if possible
+        and will create an internal pseudo-iterable if possible.
+
+        Args:
+            strategy: The strategy class to optimize.
+            *args: Iterables of positional arguments.
+            **kwargs: Iterables of keyword arguments.
         '''
         self._dooptimize = True
         args = self.iterize(args)
@@ -907,22 +998,28 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def addstrategy(self, strategy, *args, **kwargs):
         '''
-        Adds a ``Strategy`` class to the mix for a single pass run.
-        Instantiation will happen during ``run`` time.
+        Adds a ``Strategy`` class to the mix for a single pass run. Instantiation will happen during ``run`` time.
 
-        args and kwargs will be passed to the strategy as they are during
-        instantiation.
+        Args:
+            strategy: The strategy class to add.
+            *args: Positional arguments for the strategy.
+            **kwargs: Keyword arguments for the strategy.
 
-        Returns the index with which addition of other objects (like sizers)
-        can be referenced
+        Returns:
+            int: The index with which addition of other objects (like sizers) can be referenced.
         '''
         self.strats.append([(strategy, args, kwargs)])
         return len(self.strats) - 1
 
     def setbroker(self, broker):
         '''
-        Sets a specific ``broker`` instance for this strategy, replacing the
-        one inherited from cerebro.
+        Sets a specific ``broker`` instance for this strategy, replacing the one inherited from cerebro.
+
+        Args:
+            broker: The broker instance to set.
+
+        Returns:
+            The set broker instance.
         '''
         self._broker = broker
         broker.cerebro = self
@@ -932,7 +1029,10 @@ class Cerebro(with_metaclass(MetaParams, object)):
         '''
         Returns the broker instance.
 
-        This is also available as a ``property`` by the name ``broker``
+        This is also available as a ``property`` by the name ``broker``.
+
+        Returns:
+            The broker instance.
         '''
         return self._broker
 
@@ -1023,8 +1123,9 @@ class Cerebro(with_metaclass(MetaParams, object)):
         return rv
 
     def runstop(self):
-        '''If invoked from inside a strategy or anywhere else, including other
-        threads the execution will stop as soon as possible.'''
+        '''
+        If invoked from inside a strategy or anywhere else, including other threads the execution will stop as soon as possible.
+        '''
         self._event_stop = True  # signal a stop has been requested
 
     def run(self, **kwargs):
@@ -1170,7 +1271,14 @@ class Cerebro(with_metaclass(MetaParams, object)):
 
     def runstrategies(self, iterstrat, predata=False):
         '''
-        Internal method invoked by ``run``` to run a set of strategies
+        Internal method invoked by ``run`` to run a set of strategies.
+
+        Args:
+            iterstrat: An iterator yielding the strategies to run.
+            predata (bool, optional): If True, data has already been preloaded/runonce.
+
+        Returns:
+            list: A list of executed strategy instances.
         '''
         self._init_stcount()
 

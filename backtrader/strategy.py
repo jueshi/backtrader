@@ -118,19 +118,16 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
     lines = ('datetime',)
 
     def qbuffer(self, savemem=0, replaying=False):
-        '''Enable the memory saving schemes. Possible values for ``savemem``:
+        '''
+        Enable the memory saving schemes.
 
-          0: No savings. Each lines object keeps in memory all values
-
-          1: All lines objects save memory, using the strictly minimum needed
-
-        Negative values are meant to be used when plotting is required:
-
-          -1: Indicators at Strategy Level and Observers do not enable memory
-              savings (but anything declared below it does)
-
-          -2: Same as -1 plus activation of memory saving for any indicators
-              which has declared *plotinfo.plot* as False (will not be plotted)
+        Args:
+            savemem (int): Memory saving mode.
+                0: No savings. Each lines object keeps in memory all values.
+                1: All lines objects save memory, using the strictly minimum needed.
+                -1: Indicators at Strategy Level and Observers do not enable memory savings (but anything declared below it does).
+                -2: Same as -1 plus activation of memory saving for any indicators which has declared *plotinfo.plot* as False (will not be plotted).
+            replaying (bool): If True, the system is replaying data.
         '''
         if savemem < 0:
             # Get any attribute which labels itself as Indicator
@@ -272,12 +269,22 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
         return minperstatus
 
     def prenext_open(self):
+        '''
+        Called before the minimum period of the strategy has been reached for the open data.
+        '''
         pass
 
     def nextstart_open(self):
+        '''
+        Called exactly once when the minimum period of the strategy has been reached for the open data.
+        Defaults to calling ``next_open``.
+        '''
         self.next_open()
 
     def next_open(self):
+        '''
+        Called for each bar of the data for the open data.
+        '''
         pass
 
     def _oncepost_open(self):
@@ -413,10 +420,18 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
         self.start()
 
     def start(self):
-        '''Called right before the backtesting is about to be started.'''
+        '''
+        Called right before the backtesting is about to be started.
+        '''
         pass
 
     def getwriterheaders(self):
+        '''
+        Returns the headers for the writer.
+
+        Returns:
+            list: A list of strings representing the headers.
+        '''
         self.indobscsv = [self]
 
         indobs = itertools.chain(
@@ -435,6 +450,12 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
         return headers
 
     def getwritervalues(self):
+        '''
+        Returns the values for the writer.
+
+        Returns:
+            list: A list of values corresponding to the headers.
+        '''
         values = list()
 
         for iocsv in self.indobscsv:
@@ -450,6 +471,12 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
         return values
 
     def getwriterinfo(self):
+        '''
+        Returns information about the strategy for the writer.
+
+        Returns:
+            AutoOrderedDict: A dictionary containing strategy information.
+        '''
         wrinfo = AutoOrderedDict()
 
         wrinfo['Params'] = self.p._getkwargs()
@@ -489,13 +516,24 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
         self._stage1()
 
     def stop(self):
-        '''Called right before the backtesting is about to be stopped'''
+        '''
+        Called right before the backtesting is about to be stopped.
+        '''
         pass
 
     def set_tradehistory(self, onoff=True):
+        '''
+        Enables or disables trade history tracking.
+
+        Args:
+            onoff (bool): If True, trade history is tracked.
+        '''
         self._tradehistoryon = onoff
 
     def clear(self):
+        '''
+        Clears pending orders and trades.
+        '''
         self._orders.extend(self._orderspending)
         self._orderspending = list()
         self._tradespending = list()
@@ -725,50 +763,95 @@ class Strategy(with_metaclass(MetaStrategy, StrategyBase)):
 
     def notify_cashvalue(self, cash, value):
         '''
-        Receives the current fund value, value status of the strategy's broker
+        Receives the current fund value, value status of the strategy's broker.
+
+        Args:
+            cash (float): The current cash in the broker.
+            value (float): The current value of the portfolio.
         '''
         pass
 
     def notify_fund(self, cash, value, fundvalue, shares):
         '''
-        Receives the current cash, value, fundvalue and fund shares
+        Receives the current cash, value, fundvalue and fund shares.
+
+        Args:
+            cash (float): The current cash in the broker.
+            value (float): The current value of the portfolio.
+            fundvalue (float): The current value of the fund.
+            shares (float): The number of shares.
         '''
         pass
 
     def notify_order(self, order):
         '''
-        Receives an order whenever there has been a change in one
+        Receives an order whenever there has been a change in one.
+
+        Args:
+            order (Order): The order object that has changed.
         '''
         pass
 
     def notify_trade(self, trade):
         '''
-        Receives a trade whenever there has been a change in one
+        Receives a trade whenever there has been a change in one.
+
+        Args:
+            trade (Trade): The trade object that has changed.
         '''
         pass
 
     def notify_store(self, msg, *args, **kwargs):
-        '''Receives a notification from a store provider'''
+        '''
+        Receives a notification from a store provider.
+
+        Args:
+            msg: The message received from the store.
+            *args: Additional positional arguments.
+            **kwargs: Additional keyword arguments.
+        '''
         pass
 
     def notify_data(self, data, status, *args, **kwargs):
-        '''Receives a notification from data'''
+        '''
+        Receives a notification from data.
+
+        Args:
+            data: The data feed that generated the notification.
+            status: The status of the data.
+            *args: Additional positional arguments.
+            **kwargs: Additional keyword arguments.
+        '''
         pass
 
     def getdatanames(self):
         '''
-        Returns a list of the existing data names
+        Returns a list of the existing data names.
+
+        Returns:
+            list: A list of data names.
         '''
         return keys(self.env.datasbyname)
 
     def getdatabyname(self, name):
         '''
-        Returns a given data by name using the environment (cerebro)
+        Returns a given data by name using the environment (cerebro).
+
+        Args:
+            name (str): The name of the data.
+
+        Returns:
+            Data: The data feed instance.
         '''
         return self.env.datasbyname[name]
 
     def cancel(self, order):
-        '''Cancels the order in the broker'''
+        '''
+        Cancels the order in the broker.
+
+        Args:
+            order (Order): The order to cancel.
+        '''
         self.broker.cancel(order)
 
     def buy(self, data=None,
@@ -1614,6 +1697,13 @@ class SignalStrategy(with_metaclass(MetaSigStrategy, Strategy)):
         super(SignalStrategy, self)._start()
 
     def signal_add(self, sigtype, signal):
+        '''
+        Adds a signal to the strategy.
+
+        Args:
+            sigtype: The type of the signal.
+            signal: The signal to add.
+        '''
         self._signals[sigtype].append(signal)
 
     def _notify(self, qorders=[], qtrades=[]):

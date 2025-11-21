@@ -66,12 +66,32 @@ class Position(object):
         self.updt = None
 
     def fix(self, size, price):
+        '''
+        Fixes the size and price of the position.
+
+        Args:
+            size: The new size.
+            price: The new price.
+
+        Returns:
+            bool: True if size remains same.
+        '''
         oldsize = self.size
         self.size = size
         self.price = price
         return self.size == oldsize
 
     def set(self, size, price):
+        '''
+        Sets the size and price of the position.
+
+        Args:
+            size: The new size.
+            price: The new price.
+
+        Returns:
+            tuple: size, price, opened, closed.
+        '''
         if self.size > 0:
             if size > self.size:
                 self.upopened = size - self.size  # new 10 - old 5 -> 5
@@ -108,17 +128,33 @@ class Position(object):
         return self.size, self.price, self.upopened, self.upclosed
 
     def __len__(self):
+        '''
+        Absolute size of the position.
+        '''
         return abs(self.size)
 
     def __bool__(self):
+        '''
+        True if position is not closed.
+        '''
         return bool(self.size != 0)
 
     __nonzero__ = __bool__
 
     def clone(self):
+        '''
+        Clones the position.
+        '''
         return Position(size=self.size, price=self.price)
 
     def pseudoupdate(self, size, price):
+        '''
+        Simulates an update to the position.
+
+        Args:
+            size: The size to update.
+            price: The price to update.
+        '''
         return Position(self.size, self.price).update(size, price)
 
     def update(self, size, price, dt=None):

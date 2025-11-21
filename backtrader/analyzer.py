@@ -200,48 +200,75 @@ class Analyzer(with_metaclass(MetaAnalyzer, object)):
         self.stop()
 
     def notify_cashvalue(self, cash, value):
-        '''Receives the cash/value notification before each next cycle'''
+        '''
+        Receives the cash/value notification before each next cycle.
+
+        Args:
+            cash (float): The current cash in the broker.
+            value (float): The current value of the portfolio.
+        '''
         pass
 
     def notify_fund(self, cash, value, fundvalue, shares):
-        '''Receives the current cash, value, fundvalue and fund shares'''
+        '''
+        Receives the current cash, value, fundvalue and fund shares.
+
+        Args:
+            cash (float): The current cash in the broker.
+            value (float): The current value of the portfolio.
+            fundvalue (float): The current value of the fund.
+            shares (float): The number of shares.
+        '''
         pass
 
     def notify_order(self, order):
-        '''Receives order notifications before each next cycle'''
+        '''
+        Receives order notifications before each next cycle.
+
+        Args:
+            order (Order): The order object.
+        '''
         pass
 
     def notify_trade(self, trade):
-        '''Receives trade notifications before each next cycle'''
+        '''
+        Receives trade notifications before each next cycle.
+
+        Args:
+            trade (Trade): The trade object.
+        '''
         pass
 
     def next(self):
-        '''Invoked for each next invocation of the strategy, once the minum
-        preiod of the strategy has been reached'''
+        '''
+        Invoked for each next invocation of the strategy, once the minum preiod of the strategy has been reached.
+        '''
         pass
 
     def prenext(self):
-        '''Invoked for each prenext invocation of the strategy, until the minimum
-        period of the strategy has been reached
+        '''
+        Invoked for each prenext invocation of the strategy, until the minimum period of the strategy has been reached.
 
-        The default behavior for an analyzer is to invoke ``next``
+        The default behavior for an analyzer is to invoke ``next``.
         '''
         self.next()
 
     def nextstart(self):
-        '''Invoked exactly once for the nextstart invocation of the strategy,
-        when the minimum period has been first reached
+        '''
+        Invoked exactly once for the nextstart invocation of the strategy, when the minimum period has been first reached.
         '''
         self.next()
 
     def start(self):
-        '''Invoked to indicate the start of operations, giving the analyzer
-        time to setup up needed things'''
+        '''
+        Invoked to indicate the start of operations, giving the analyzer time to setup up needed things.
+        '''
         pass
 
     def stop(self):
-        '''Invoked to indicate the end of operations, giving the analyzer
-        time to shut down needed things'''
+        '''
+        Invoked to indicate the end of operations, giving the analyzer time to shut down needed things.
+        '''
         pass
 
     def create_analysis(self):

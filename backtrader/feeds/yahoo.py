@@ -91,6 +91,9 @@ class YahooFinanceCSVData(feed.CSVDataBase):
     )
 
     def start(self):
+        '''
+        Starts the data feed. Reverses the data if necessary.
+        '''
         super(YahooFinanceCSVData, self).start()
 
         if not self.params.reverse:
@@ -108,6 +111,15 @@ class YahooFinanceCSVData(feed.CSVDataBase):
         self.f = f
 
     def _loadline(self, linetokens):
+        '''
+        Parses a line of data from the CSV file.
+
+        Args:
+            linetokens: A list of tokens (strings) from the CSV line.
+
+        Returns:
+            bool: True if the line was successfully parsed, False otherwise.
+        '''
         while True:
             nullseen = False
             for tok in linetokens[1:]:
@@ -251,6 +263,9 @@ class YahooFinanceData(YahooFinanceCSVData):
     )
 
     def start_v7(self):
+        '''
+        Starts the Yahoo Finance v7 download process.
+        '''
         try:
             import requests
         except ImportError:
@@ -350,6 +365,9 @@ class YahooFinanceData(YahooFinanceCSVData):
         self.f = f
 
     def start(self):
+        '''
+        Starts the data feed.
+        '''
         self.start_v7()
 
         # Prepared a "path" file -  CSV Parser can take over

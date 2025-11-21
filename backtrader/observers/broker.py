@@ -36,6 +36,9 @@ class Cash(Observer):
     plotinfo = dict(plot=True, subplot=True)
 
     def next(self):
+        '''
+        Updates the cash line with the current broker cash.
+        '''
         self.lines[0][0] = self._owner.broker.getcash()
 
 
@@ -66,12 +69,18 @@ class Value(Observer):
     plotinfo = dict(plot=True, subplot=True)
 
     def start(self):
+        '''
+        Initializes the observer, determining the fund mode.
+        '''
         if self.p.fund is None:
             self._fundmode = self._owner.broker.fundmode
         else:
             self._fundmode = self.p.fund
 
     def next(self):
+        '''
+        Updates the value line with the current portfolio value.
+        '''
         if not self._fundmode:
             self.lines[0][0] = self._owner.broker.getvalue()
         else:
@@ -96,6 +105,9 @@ class Broker(Observer):
     plotinfo = dict(plot=True, subplot=True)
 
     def start(self):
+        '''
+        Initializes the observer, determining the fund mode.
+        '''
         if self.p.fund is None:
             self._fundmode = self._owner.broker.fundmode
         else:
@@ -106,6 +118,9 @@ class Broker(Observer):
             self.plotlines.value._name = 'FundValue'
 
     def next(self):
+        '''
+        Updates the cash and value lines.
+        '''
         if not self._fundmode:
             self.lines.value[0] = value = self._owner.broker.getvalue()
             self.lines.cash[0] = self._owner.broker.getcash()
